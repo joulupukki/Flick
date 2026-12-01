@@ -72,10 +72,18 @@ public:
    */
   virtual float GetLastLFOValue() const { return last_lfo_value_; }
 
+  /**
+   * True while the LFO is in the upper half of its cycle. Used to blink the
+   * LED fully on/off: dimming via libDaisy's software PWM toggles the LED pin
+   * at an audible rate and couples into the audio path.
+   */
+  bool IsLFOHigh() const { return last_lfo_raw_ >= 0.0f; }
+
 protected:
   float speed_ = 4.0f;
   float depth_ = 0.5f;
   float last_lfo_value_ = 0.0f;
+  float last_lfo_raw_ = 0.0f;  // Raw oscillator output, centred on 0
   float sample_rate_ = 48000.0f;
 };
 

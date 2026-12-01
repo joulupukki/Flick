@@ -57,6 +57,7 @@ void SineTremolo::ProcessSample(float in_L, float in_R, float* out_L, float* out
 
   // Generate LFO sample
   float lfo_sample = osc_.Process();
+  last_lfo_raw_ = lfo_sample;
   last_lfo_value_ = dc_offset_ + lfo_sample;
 
   // Apply amplitude modulation
@@ -86,6 +87,7 @@ void SquareTremolo::ProcessSample(float in_L, float in_R, float* out_L, float* o
 
   // Generate LFO sample
   float lfo_sample = osc_.Process();
+  last_lfo_raw_ = lfo_sample;
   last_lfo_value_ = dc_offset_ + lfo_sample;
 
   // Apply amplitude modulation
@@ -139,6 +141,7 @@ void HarmonicTremolo::ProcessSample(float in_L, float in_R, float* out_L, float*
 
   // Generate LFO sample
   float lfo_sample = osc_.Process();
+  last_lfo_raw_ = lfo_sample;
   last_lfo_value_ = lfo_sample;
 
   // Process left channel

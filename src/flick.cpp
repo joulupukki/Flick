@@ -120,7 +120,8 @@ constexpr float kReverbMorphDeadband = 0.002f;
 constexpr float TREMOLO_SPEED_MIN = 0.2f;              // Minimum tremolo speed in Hz
 constexpr float TREMOLO_SPEED_MAX = 16.0f;             // Maximum tremolo speed in Hz
 constexpr float TREMOLO_DEPTH_SCALE = 1.0f;            // Scale factor for tremolo depth
-constexpr float TREMOLO_LED_BRIGHTNESS = 0.4f;         // LED brightness when only tremolo is active
+constexpr float kTremKnobSmoothSeconds = 0.02f;      // Tremolo speed/depth knob smoothing time constant
+constexpr float TREMOLO_LED_BRIGHTNESS = 1.0f;         // Full on: any value <1 engages libDaisy software PWM (audible noise)
 
 // Harmonic tremolo filter cutoffs (taken from Fender 6G12-A schematic)
 constexpr float HARMONIC_TREMOLO_LPF_CUTOFF = 144.0f; // 220K and 5nF LPF
@@ -600,6 +601,7 @@ float reverb_knob_applied = -1.0f;
 // Per-callback slew step for the knob-driven morphs. Set in main() from the
 // audio callback rate so a full 0..1 morph takes kReverbMorphSlewSeconds.
 float reverb_morph_step = 0.001f;
+float trem_knob_smooth_coeff = 1.0f;  // One-pole coeff for tremolo knobs; set in main()
 
 /**
  * @brief Apply unified edit parameters to the plate reverb effect.
@@ -1013,7 +1015,7 @@ void handleLongPress(Funbox::Switches footswitch) {
 
 void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out,
                    size_t size) {
-  static float trem_val;
+  static bool trem_led_on = true;
   hw.ProcessAllControls();
 
   if (pedal_mode == PEDAL_MODE_EDIT_REVERB) {
@@ -1046,19 +1048,19 @@ void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out,
 
     // LED 1 (left): reverb + tremolo status
     // Reverb only: solid ON
-    // Tremolo only: pulsing at 40%
-    // Both: pulsing at 100%
+    // Tremolo on (with or without reverb): blinks fully on/off with the LFO
+    // (never dimmed — software PWM dimming is audible in the output)
     // Neither: OFF
     {
       static int led_left_count = 0;
       if (++led_left_count >= hw.AudioCallbackRate() / 100) {
         led_left_count = 0;
         if (!bypass.reverb && !bypass.tremolo) {
-          led_left.Set(trem_val);
+          led_left.Set(trem_led_on ? 1.0f : 0.0f);
         } else if (!bypass.reverb) {
           led_left.Set(1.0f);
         } else if (!bypass.tremolo) {
-          led_left.Set(trem_val);
+          led_left.Set(trem_led_on ? 1.0f : 0.0f);
         } else {
           led_left.Set(0.0f);
         }
@@ -1124,8 +1126,14 @@ void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out,
     }
 
     // Update tremolo parameters (depth scaling handled internally by each class)
-    current_tremolo->SetSpeed(p_trem_speed.Process());
-    current_tremolo->SetDepth(daisysp::fclamp(p_trem_depth.Process(), 0.f, 1.f));
+    // Depth multiplies the signal directly, so smooth both knobs (~20 ms) to
+    // keep ADC jitter from becoming audible amplitude/pitch-rate wobble.
+    static float trem_speed_smoothed = p_trem_speed.Process();
+    static float trem_depth_smoothed = p_trem_depth.Process();
+    daisysp::fonepole(trem_speed_smoothed, p_trem_speed.Process(), trem_knob_smooth_coeff);
+    daisysp::fonepole(trem_depth_smoothed, p_trem_depth.Process(), trem_knob_smooth_coeff);
+    current_tremolo->SetSpeed(trem_speed_smoothed);
+    current_tremolo->SetDepth(daisysp::fclamp(trem_depth_smoothed, 0.f, 1.f));
 
     //
     // Delay
@@ -1328,7 +1336,7 @@ void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out,
       s_R = trem_out_R * trem_make_up_gain;
 
       // Store LFO value for LED pulsing
-      trem_val = current_tremolo->GetLastLFOValue();
+      trem_led_on = current_tremolo->IsLFOHigh();
     }
 
     // Keep sending input to the reverb even if bypassed so that when it's
@@ -1441,6 +1449,7 @@ int main() {
   // Full 0..1 reverb morph (Room->Hall, Ambient bloom) spread across
   // kReverbMorphSlewSeconds worth of audio callbacks.
   reverb_morph_step = 1.0f / (kReverbMorphSlewSeconds * hw.AudioCallbackRate());
+  trem_knob_smooth_coeff = 1.0f - expf(-1.0f / (kTremKnobSmoothSeconds * hw.AudioCallbackRate()));
 
   // Initialize LEDs
   led_left.Init(hw.seed.GetPin(Funbox::LED_1), false);

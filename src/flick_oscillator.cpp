@@ -16,9 +16,11 @@ float FlickOscillator::Process() {
     case WAVE_SQUARE_ROUNDED:
       // Modified from the Hothouse's HarmonicTremVerb so that you don't hear
       // as much dry sound and it's more square.
+      // Normalised to +/-1 independently of amp_ (the old amp_/scale form
+      // was 0/0 = NaN at zero depth, which would poison the reverb tank).
       delta = 0.04f;
-      scale = amp_ * atanf(1.0f / delta);
-      out = (amp_ / scale) * atanf(sinf(TWOPI_F * phase_) / delta);
+      scale = atanf(1.0f / delta);
+      out = atanf(sinf(TWOPI_F * phase_) / delta) / scale;
       break;
     default:
       out = 0.0f;
