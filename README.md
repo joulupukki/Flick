@@ -35,7 +35,7 @@ Feature demo video (28 June 2025):
 | SWITCH 1 | Reverb Type | **LOW** - Room (morphs into a hall as Knob 1 is turned up)<br/>**MID** - Plate<br/>**HIGH** - Ambient (blooms longer/denser as Knob 1 is turned up) |
 | SWITCH 2 | Tremolo Type | **LOW** - Smooth<br/>**MID** - Harmonic<br/>**HIGH** - Opto |
 | SWITCH 3 | Delay Timing | **LOW** - Triplet (1/3)<br/>**MID** - Quarter (straight)<br/>**HIGH** - Dotted Eighth (3/4) |
-| FOOTSWITCH 1 | Tremolo/Reverb | Normal press toggles tremolo on/off.<br/>Double press toggles reverb on/off.<br/>Long press enters Reverb Edit Mode (see below).<br/><br/>**LED 1:**<br/>- 100% when only reverb is active<br/>- 100% pulsing when only tremolo is active<br/>- 100% pulsing when both are active |
+| FOOTSWITCH 1 | Tremolo/Reverb | Normal press toggles tremolo on/off.<br/>Double press toggles reverb on/off.<br/>Long press enters Reverb Edit Mode (see below).<br/><br/>**LED 1:**<br/>- 100% when only reverb is active<br/>- Blinking in time with the tremolo when tremolo is active (with or without reverb) |
 | FOOTSWITCH 2 | Delay/Tap Tempo | Normal press toggles delay on/off.<br/>Double press enters Tap Tempo mode (see below).<br/>Long press for Device Settings (see below).<br/><br/>**LED 2:**<br/>- Pulsing at the active delay time when delay is active (knob or tap tempo)<br/>- Off when delay is not active |
 
 ### Controls (Tap Tempo Mode)
@@ -77,7 +77,7 @@ Edits the **currently selected** reverb type (Ambient, Plate, or Room). The reve
 | CONTROL | DESCRIPTION | NOTES |
 |-|-|-|
 | SWITCH 1 | *(ignored)* | The reverb dry/wet behaviour is fixed per reverb type. |
-| SWITCH 2 | Polarity | **LOW** - Invert Right<br/>**MID** - Normal<br/>**HIGH** - Invert Left |
+| SWITCH 2 | Polarity | **LOW** - Invert Left<br/>**MID** - Normal<br/>**HIGH** - Invert Right |
 | SWITCH 3 | Mono/Stereo Mode | **LOW** - Mono in, Mono Out<br/>**MID** - Mono in, Stereo Out<br/>**HIGH** - Stereo In, Stereo Out |
 | FOOTSWITCH 1 | **CANCEL** & Exit | Discards parameter changes and exits Settings Edit Mode. |
 | FOOTSWITCH 2 | **SAVE** & Exit | Saves all parameters and exits Settings Edit Mode. |
@@ -95,7 +95,7 @@ To exit factory reset mode without resetting. Power off the pedal and power it b
 
 ### Enter Program DFU Mode
 
-Press and hold **both footswitches simultaneously** for 5 seconds to enter Program DFU mode. The lights will alternately flash 3 times when DFU mode is entered.
+Press and hold **both footswitches simultaneously** for 2 seconds to enter Program DFU mode. The lights will alternately flash 3 times when DFU mode is entered.
 
 ### Build the Software
 

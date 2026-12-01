@@ -45,10 +45,10 @@ Controls, modes, and LED behavior for the Flick pedal. Implementation lives in
 - Activated by long-press of Footswitch 2
 - LEDs flash alternately
 - Toggle Switch 1: *(ignored)*
-- Toggle Switch 2 selects polarity:
-  - RIGHT/UP: Invert Left channel
+- Toggle Switch 2 selects polarity (`kPolarityMap` in flick.cpp):
+  - RIGHT/UP: Invert Right channel
   - MIDDLE: Normal (no inversion)
-  - LEFT/DOWN: Invert Right channel
+  - LEFT/DOWN: Invert Left channel
 - Toggle Switch 3 selects mono/stereo mode:
   - LEFT: Mono In, Mono Out (MIMO)
   - MIDDLE: Mono In, Stereo Out (MISO)
@@ -58,7 +58,7 @@ Controls, modes, and LED behavior for the Flick pedal. Implementation lives in
 
 **Tap Tempo Mode** (`PEDAL_MODE_TAP_TEMPO`)
 - Activated by double-press of Footswitch 2
-- Right LED flashes at tapped tempo; left LED shows reverb status
+- Right LED flashes at tapped tempo; left LED shows reverb/tremolo status as in normal mode
 - Delay is automatically enabled on entry if bypassed
 - Footswitch 2 registers taps (tempo averaged from last 3 taps)
 - Delay knob (Knob 4) frozen via KnobCapture until physically moved (overrides tapped tempo)
@@ -90,10 +90,18 @@ Controls, modes, and LED behavior for the Flick pedal. Implementation lives in
 
 ## LED Indicators
 
-- Left LED: Reverb on/off
-- Right LED:
-  - Normal: Solid (delay only), 40% pulsing (tremolo only), 100% pulsing (both)
-  - Tap Tempo: Rhythmic flash at tapped tempo (10% duty cycle), brief flash on each tap
+- Left LED: reverb + tremolo status
+  - Reverb only: solid ON
+  - Tremolo only, or both: blinks fully on/off in time with the tremolo LFO
+    (on for the upper half of each cycle). Never dimmed: libDaisy software-PWM
+    dimming toggles the LED pin at ~2.9 kHz, which is audible in the output.
+  - Neither: OFF
+- Right LED: delay status
+  - Delay on: flashes at the quarter-note tempo (10% duty cycle, full brightness — never dimmed, see above),
+    whether the tempo came from Knob 4 or tap tempo. Uses the un-subdivided base
+    time, so the flash stays on the quarter note under triplet/dotted settings.
+  - Delay off: OFF
+  - Tap Tempo: brief flash on each tap (overrides the rhythmic flash)
 
 ## Factory Reset
 

@@ -248,6 +248,26 @@ switching; delay is a single class with no base.
 `SETTINGS_VERSION` (in [flick.cpp](src/flick.cpp)) must be incremented on any
 `Settings` struct change **or** when saved values change meaning or defaults.
 
+## User Guide
+
+[Flick-User-Guide.pdf](Flick-User-Guide.pdf) is a one-page, player-facing guide
+(non-technical audience). Its source is
+[Flick-User-Guide.html](Flick-User-Guide.html).
+
+**Any change to user-facing behavior — knob/switch mapping, footswitch gestures,
+LED behavior, effect voices, modes, factory reset — must be reflected in the
+guide, and the PDF re-rendered:**
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+  --disable-gpu --no-pdf-header-footer \
+  --print-to-pdf="Flick-User-Guide.pdf" \
+  "file://$PWD/Flick-User-Guide.html"
+```
+
+It must stay **one page** — verify after re-rendering and tighten copy if it
+spills.
+
 ## Development Notes
 
 ### Performance Considerations
